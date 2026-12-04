@@ -4,5 +4,5 @@
 
 ## How to run it
 ```
-capstone.py
+capstone_grace.py
 ```
