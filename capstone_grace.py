@@ -117,7 +117,9 @@ ax2.set_xticklabels(ax2.get_xticklabels(), rotation=45, ha="right")
 ax2.legend(fontsize=8)
 plt.title('Top Spending by Department and Expense Category')
 plt.xlabel('Department')
-plt.ylabel('Total Amount Spent')
+ticks2 = range(0, 4000000, 200000)  # 0, 200k, 400k, ... up to 5mil
+ax2.set_yticks(ticks2)
+plt.ylabel('Total Amount Spent (200k Increments)')
 plt.tight_layout()
 plt.savefig("charts/business_question_2.png", dpi=150)
 plt.close()
@@ -132,13 +134,16 @@ df['month'] = df['invoice_date'].dt.month
 monthly_spending = df.groupby(['year', 'month'])['amount'].sum().reset_index()
 monthly_spending['year'] = monthly_spending['year'].astype(str)
 plt.figure(figsize=(10,6))
-sns.lineplot(x='month', y='amount', hue='year', data=monthly_spending)
+ax3 = sns.lineplot(x='month', y='amount', hue='year', data=monthly_spending)
 plt.title('Monthly Spending by Year')
 plt.xlabel('Month')
-plt.ylabel('Total Amount')
+plt.ylabel('Total Amount (200k Increments)')
+ticks3 = range(0, 4000000, 200000)  # 0, 200k, 400k, ... up to 4mil
+ax3.set_yticks(ticks3)
 plt.tight_layout()
 plt.savefig("charts/business_question_3.png", dpi=150)
 plt.close()
+# spending seems to jump at the end of the year and decline sharply afterwards.
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
