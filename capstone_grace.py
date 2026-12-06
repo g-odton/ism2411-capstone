@@ -135,7 +135,7 @@ monthly_spending = df.groupby(['year', 'month'])['amount'].sum().reset_index()
 monthly_spending['year'] = monthly_spending['year'].astype(str)
 plt.figure(figsize=(6,6))
 ax3 = sns.lineplot(x='month', y='amount', hue='year', data=monthly_spending)
-plt.title('Monthly Spending by Year')
+plt.title('Monthly Spending for 2025')
 plt.xlabel('Month')
 plt.ylabel('Total Amount (200k Increments)')
 ticks3 = range(0, 4000000, 200000)  # 0, 200k, 400k, ... up to 4mil
