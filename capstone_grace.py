@@ -133,7 +133,7 @@ df['year'] = df['invoice_date'].dt.year
 df['month'] = df['invoice_date'].dt.month
 monthly_spending = df.groupby(['year', 'month'])['amount'].sum().reset_index()
 monthly_spending['year'] = monthly_spending['year'].astype(str)
-plt.figure(figsize=(10,6))
+plt.figure(figsize=(8,6))
 ax3 = sns.lineplot(x='month', y='amount', hue='year', data=monthly_spending)
 plt.title('Monthly Spending by Year')
 plt.xlabel('Month')
