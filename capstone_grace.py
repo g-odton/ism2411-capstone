@@ -99,7 +99,30 @@ plt.close()
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
 # Which departments spend the most, and on what?
-# [Analysis + chart]
+top_spending = (
+    df.groupby(['department', 'expense_category'])['amount']
+    .sum()
+    .sort_values(ascending=False)
+)
+df_plot = df.groupby(['department', 'expense_category'])['amount'].sum().reset_index()
+df_plot = df_plot.sort_values('amount', ascending=False)
+ax2 = sns.barplot(
+    data=df_plot,
+    x='department',
+    y='amount',
+    hue='expense_category',
+    palette='viridis'
+)
+ax2.set_xticklabels(ax2.get_xticklabels(), rotation=45, ha="right")
+ax2.legend(fontsize=8)
+plt.title('Top Spending by Department and Expense Category')
+plt.xlabel('Department')
+plt.ylabel('Total Amount Spent')
+plt.tight_layout()
+plt.savefig("charts/business_question_2.png", dpi=150)
+plt.close()
+# the department that spend the most appear to be information technology and marketing (top 2, at least).
+# these two departments spend a lot on software and equipment (information technology) and marketing and consulting (marketing).
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
 # Does spending jump at the start or end of the year?
