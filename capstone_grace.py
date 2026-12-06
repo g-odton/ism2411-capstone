@@ -1,0 +1,110 @@
+"""
+ISM2411 Capstone — Accounting Payable Ledger Analysis
+Author: [Grace Odton]
+Date:   [12/6/2026]
+
+Business Questions:
+  1. Which vendors and terms get paid late most often?
+  2. Which departments spend the most, and on what?
+  3. Does spending jump at the start or end of the year?
+
+AI Disclosure: I used AI to help me understand the code, generate code snippets, and figure out why my code wasn't working.
+"""
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# ── 1. LOAD ───────────────────────────────────────────────────
+DATA_FILE = "data/capstone_accounting.csv"
+df = pd.read_csv(DATA_FILE, parse_dates=['Invoice Date'])
+print("Raw shape:", df.shape)
+print(df.head())
+df.info()
+print(df.isnull().sum())
+
+# ── 2. CLEAN ──────────────────────────────────────────────────
+# Document every decision with a comment explaining WHY.
+
+# Standardize column names
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+
+# Drop rows missing essential identifiers
+# Reason: cannot attribute revenue without an invoice date, department, or days to pay
+df = df.dropna(subset=["invoice_date"])
+df = df.dropna(subset=["department"])
+df = df.dropna(subset=["days_to_pay"])
+
+# Parse invoice_date — coerce bad dates to NaT
+df["invoice_date"] = pd.to_datetime(df["invoice_date"], errors="coerce")
+
+# Fix amount: strip "$" and ",", convert to float
+df["amount"] = df["amount"].str.replace("$", "", regex=False)
+df["amount"] = df["amount"].str.replace(",", "", regex=False).astype(float)
+
+# removed part to exclude negative values because the negatives in thsi csv are for vendors that owe the company
+
+# Remove impossible values that describe() reveals
+# Reason: a quantity of 9999 is a placeholder someone typed, not a real order
+df = df[df["days_to_pay"] != 9999]
+
+# # Fill missing amount with median (low %, aggregate impact minimal)
+df["amount"] = df["amount"].fillna(df["amount"].median())
+
+# # Fix category typos: case and spaces first, then the misspellings
+# # that value_counts() shows
+df["expense_category"] = df["expense_category"].str.strip().str.title()
+# df["expense_category"] = df["expense_category"].replace(
+#     {""}
+# ) # doesn't seem to show any misspellings in this dataset after case and space fixes?
+
+# Remove duplicates
+df = df.drop_duplicates()
+print("Clean shape:", df.shape)
+
+# ── 3. DERIVED COLUMNS ────────────────────────────────────────
+# df["revenue"] = df["amount"] * df["vendor"] # revenue doesn't apply? (no amt sold)
+df["month"] = df["invoice_date"].dt.month
+df["quarter"] = df["invoice_date"].dt.quarter
+
+# ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
+print("\nDescriptive stats (clean):")
+print(df.describe())
+# revenue doesn't apply? (no amt sold) thus removed this part
+
+# ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
+# Which vendors and terms get paid late most often?
+df['is_late'] = df['days_to_pay'] > df['payment_terms'].apply(
+    lambda x: 15 if x == 'Net 15' else 30 if x == 'Net 30' else 60
+) # define late payments
+
+late_df = df[df['is_late'] == True]
+late_df['days_overdue'] = late_df['days_to_pay'] - late_df['payment_terms'].apply(
+    lambda x: 15 if x == 'Net 15' else 30 if x == 'Net 30' else 60
+)
+
+summary = late_df.groupby(['vendor', 'payment_terms'])['days_overdue'].agg(['mean', 'max', 'count'])
+worst = summary.sort_values('mean', ascending=False).head(10)
+
+ax = sns.scatterplot(data=late_df, x='vendor', y='days_to_pay', hue='payment_terms', s=10)
+ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha="right")
+plt.xlabel('Vendor')
+plt.ylabel('Days to Pay')
+plt.title('Late Payments by Vendor and Payment Term')
+plt.tight_layout()
+plt.savefig("charts/business_question_1.png", dpi=150)
+plt.close()
+# the vendors that pay late the most often would appear to be suncoast travel group, keystone print shop, mangrove catering, and redfern equipment.
+# the term that gets paid late the most often would appear to be net 15.
+
+# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
+# Which departments spend the most, and on what?
+# [Analysis + chart]
+
+# ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
+# Does spending jump at the start or end of the year?
+# [Analysis + chart]
+
+# ── 8. SAVE CLEAN DATA ────────────────────────────────────────
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
