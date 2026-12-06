@@ -103,7 +103,7 @@ top_spending = (
     df.groupby(['department', 'expense_category'])['amount']
     .sum()
     .sort_values(ascending=False)
-)
+) # print to show top spender departments + expense categories
 df_plot = df.groupby(['department', 'expense_category'])['amount'].sum().reset_index()
 df_plot = df_plot.sort_values('amount', ascending=False)
 ax2 = sns.barplot(
@@ -148,3 +148,5 @@ plt.close()
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
 print("\nCapstone complete. Clean data saved to data/clean_data.csv")
+
+print(top_spending)
