@@ -126,7 +126,19 @@ plt.close()
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
 # Does spending jump at the start or end of the year?
-# [Analysis + chart]
+df['invoice_date'] = pd.to_datetime(df['invoice_date'])
+df['year'] = df['invoice_date'].dt.year
+df['month'] = df['invoice_date'].dt.month
+monthly_spending = df.groupby(['year', 'month'])['amount'].sum().reset_index()
+monthly_spending['year'] = monthly_spending['year'].astype(str)
+plt.figure(figsize=(10,6))
+sns.lineplot(x='month', y='amount', hue='year', data=monthly_spending)
+plt.title('Monthly Spending by Year')
+plt.xlabel('Month')
+plt.ylabel('Total Amount')
+plt.tight_layout()
+plt.savefig("charts/business_question_3.png", dpi=150)
+plt.close()
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
 df.to_csv("data/clean_data.csv", index=False)
