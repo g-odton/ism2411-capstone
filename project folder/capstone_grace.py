@@ -81,7 +81,8 @@ df['is_late'] = df['days_to_pay'] > df['payment_terms'].apply(
 late_df = df[df['is_late'] == True]
 late_df['days_overdue'] = late_df['days_to_pay'] - late_df['payment_terms'].apply(
     lambda x: 15 if x == 'Net 15' else 30 if x == 'Net 30' else 60
-)
+) # filters only late payments, then calculates days_overdue by subtracting standard payment term 
+# (based on payment_terms) from actual days_to_pay for each row 
 
 summary = late_df.groupby(['vendor', 'payment_terms'])['days_overdue'].agg(['mean', 'max', 'count'])
 worst = summary.sort_values('mean', ascending=False).head(10) # print for top 10 latest payers stats
@@ -112,7 +113,9 @@ ax2 = sns.barplot(
     y='amount',
     hue='expense_category',
     palette='viridis'
-)
+) # aggregate total amounts by department and expense category
+# sort by total amount descending
+# then plots
 ax2.set_xticklabels(ax2.get_xticklabels(), rotation=45, ha="right")
 ax2.legend(fontsize=8)
 plt.title('Top Spending by Department and Expense Category')
@@ -133,6 +136,8 @@ df['year'] = df['invoice_date'].dt.year
 df['month'] = df['invoice_date'].dt.month
 monthly_spending = df.groupby(['year', 'month'])['amount'].sum().reset_index()
 monthly_spending['year'] = monthly_spending['year'].astype(str)
+# converts invoice dates to datetime, extracts year and month, aggregates amounts by year/month, and ensures the year is stored as a string.
+
 plt.figure(figsize=(6,6))
 ax3 = sns.lineplot(x='month', y='amount', hue='year', data=monthly_spending)
 plt.title('Monthly Spending for 2025')
