@@ -84,7 +84,7 @@ late_df['days_overdue'] = late_df['days_to_pay'] - late_df['payment_terms'].appl
 )
 
 summary = late_df.groupby(['vendor', 'payment_terms'])['days_overdue'].agg(['mean', 'max', 'count'])
-worst = summary.sort_values('mean', ascending=False).head(10)
+worst = summary.sort_values('mean', ascending=False).head(10) # print for top 10 latest payers stats
 
 ax = sns.scatterplot(data=late_df, x='vendor', y='days_to_pay', hue='payment_terms', s=10)
 ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha="right")
@@ -94,7 +94,7 @@ plt.title('Late Payments by Vendor and Payment Term')
 plt.tight_layout()
 plt.savefig("charts/business_question_1.png", dpi=150)
 plt.close()
-# the vendors that pay late the most often would appear to be suncoast travel group, keystone print shop, mangrove catering, and redfern equipment.
+# the vendors that pay late the most often would appear to be suncoast travel group, pelicam utilities, keystone print shop, and mangrove catering.
 # the term that gets paid late the most often would appear to be net 15.
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
